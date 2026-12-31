@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile & New Year Countdown</title>
+    <!-- Google Fonts: Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #ffffff;
+            --accent-color: #ffeb3b;
+            --overlay-bg: rgba(0, 0, 0, 0.5);
+            --card-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            color: var(--primary-color);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+        }
+
+        /* Background Section */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background-image: url('https://images.unsplash.com/photo-1578632292335-df3abbb0d586?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--overlay-bg);
+            backdrop-filter: blur(3px);
+            z-index: -1;
+        }
+
+        /* Main Content */
+        .container {
+            text-align: center;
+            z-index: 1;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Profile Section */
+        .profile-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+
+        p.bio {
+            font-weight: 300;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        /* Time & Date Section */
+        .datetime-box {
+            margin: 20px 0;
+        }
+
+        #current-date {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            font-weight: 300;
+        }
+
+        #current-time {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+            text-shadow: 0 0 20px rgba(255, 235, 59, 0.5);
+            margin-bottom: 20px;
+        }
+
+        /* Countdown Section */
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .countdown-item {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 12px;
+            border-radius: 12px;
+            min-width: 75px;
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        .countdown-item span {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .countdown-item label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+
+        /* Celebration Section */
+        #celebration {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            text-align: center;
+            width: 100%;
+        }
+
+        .celebration-text {
+            font-size: clamp(2.5rem, 10vw, 5rem);
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 0 0 20px #ff00ff, 0 0 30px #00ffff;
+            animation: zoomInBounce 1s cubic-bezier(0.175, 0.885, 0.32, 1.275), glow 2s infinite alternate;
+        }
+
+        @keyframes zoomInBounce {
+            0% { transform: scale(0.3); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #ff00ff, 0 0 30px #00ffff; }
+            to { text-shadow: 0 0 30px #ffeb3b, 0 0 50px #ff5722; }
+        }
+
+        /* Canvas for Fireworks */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-container"></div>
+    <div class="overlay"></div>
+
+    <canvas id="fireworks-canvas"></canvas>
+
+    <div class="container" id="main-content">
+        <!-- ส่วนแนะนำตัว (ลบชื่อออกแล้ว) -->
+        <div class="profile-card">
+            <p class="bio">ยินดีต้อนรับสู่เว็บไซต์ส่วนตัวของผม ผมรักในการเรียนรู้เทคโนโลยีใหม่ๆ และพัฒนาตัวเองอยู่เสมอ ขอให้สนุกกับการรับชมครับ!</p>
+        </div>
+
+        <!-- ส่วนเวลาปัจจุบัน -->
+        <div class="datetime-box">
+            <div id="current-date">-- / -- / ----</div>
+            <div id="current-time">00:00:00</div>
+        </div>
+
+        <!-- ส่วนนับถอยหลัง -->
+        <div id="countdown-wrapper">
+            <h3 style="margin-bottom: 10px; font-weight: 300;">นับถอยหลังสู่ปีใหม่</h3>
+            <div class="countdown-container">
+                <div class="countdown-item">
+                    <span id="days">00</span>
+                    <label>วัน</label>
+                </div>
+                <div class="countdown-item">
+                    <span id="hours">00</span>
+                    <label>ชม.</label>
+                </div>
+                <div class="countdown-item">
+                    <span id="minutes">00</span>
+                    <label>นาที</label>
+                </div>
+                <div class="countdown-item">
+                    <span id="seconds">00</span>
+                    <label>วินาที</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ส่วนเฉลิมฉลองปีใหม่ -->
+    <div id="celebration">
+        <h2 class="celebration-text">ปีใหม่แล้วนะ!! 🎉</h2>
+        <p style="font-size: 1.5rem; margin-top: 20px;">ขอให้เป็นปีที่ยอดเยี่ยมสำหรับทุกคน!</p>
+    </div>
+
+    <script>
+        // 1. จัดการเวลาปัจจุบัน
+        function updateClock() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').innerText = now.toLocaleDateString('th-TH', options);
+
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('current-time').innerText = `${hours}:${minutes}:${seconds}`;
+        }
+
+        // 2. ระบบ Countdown
+        function updateCountdown() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const nextYear = currentYear + 1;
+            const newYearTime = new Date(`January 01, ${nextYear} 00:00:00`).getTime();
+            const diff = newYearTime - now.getTime();
+
+            // ตรวจสอบว่าเป็นปีใหม่หรือยัง
+            if (diff <= 0) {
+                showCelebration();
+                return;
+            }
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = String(d).padStart(2, '0');
+            document.getElementById('hours').innerText = String(h).padStart(2, '0');
+            document.getElementById('minutes').innerText = String(m).padStart(2, '0');
+            document.getElementById('seconds').innerText = String(s).padStart(2, '0');
+        }
+
+        // 3. แสดง Event เฉลิมฉลอง
+        function showCelebration() {
+            document.getElementById('countdown-wrapper').style.display = 'none';
+            document.getElementById('main-content').style.opacity = '0.3';
+            document.getElementById('celebration').style.display = 'block';
+            startFireworks();
+        }
+
+        // 4. พลุ (Fireworks Engine)
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.alpha = 1;
+                this.friction = 0.95;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                this.velocity.x *= this.friction;
+                this.velocity.y *= this.friction;
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        function createFirework(x, y) {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function animateFireworks() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (Math.random() < 0.08) {
+                createFirework(Math.random() * canvas.width, Math.random() * canvas.height * 0.4);
+            }
+
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) {
+                    p.update();
+                    p.draw();
+                } else {
+                    particles.splice(i, 1);
+                }
+            });
+            requestAnimationFrame(animateFireworks);
+        }
+
+        function startFireworks() {
+            animateFireworks();
+        }
+
+        // Initial calls
+        setInterval(updateClock, 1000);
+        setInterval(updateCountdown, 1000);
+        updateClock();
+        updateCountdown();
+    </script>
+</body>
+</html>
